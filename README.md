@@ -63,13 +63,6 @@ In order to use this library in your project, declare the following dependency:
 
 Replace `${devcontainer-version}` with the [latest release](https://central.sonatype.com/artifact/wtf.metio.devcontainer/devcontainer.java).
 
-## Mirrors
-
-- https://github.com/metio/devcontainer.java
-- https://gitlab.com/metio.wtf/devcontainer.java
-- https://bitbucket.org/metio-wtf/devcontainer.java
-- https://codeberg.org/metio.wtf/devcontainer.java
-
 ## License
 
 [0BSD](LICENSES/0BSD.txt).
