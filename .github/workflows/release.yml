@@ -17,7 +17,7 @@ concurrency:
 jobs:
   release:
     name: Release
-    uses: metio/ci/.github/workflows/maven-central-release.yml@ca68d4ecc3737498d4c1dba01bc18d92ecf5f627 # 2026.12.6061309
+    uses: metio/ci/.github/workflows/maven-central-release.yml@a109621e5868da04d3c28903cd0bdf4e43aa6cf5 # 2026.12.21113050
     with:
       paths: src/main/java pom.xml
     secrets:
