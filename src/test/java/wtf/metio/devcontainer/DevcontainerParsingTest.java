@@ -82,6 +82,8 @@ class DevcontainerParsingTest {
             () -> assertTrue(devcontainer.portsAttributes().get("3000").requireLocalPort(), "requireLocalPort"),
             () -> assertTrue(devcontainer.portsAttributes().get("3000").elevateIfNeeded(), "elevateIfNeeded")
         )),
+        Map.entry("ports-attributes-open-browser-once.json", devcontainer -> () -> assertEquals("openBrowserOnce",
+            devcontainer.portsAttributes().get("3000").onAutoForward().name(), "onAutoForward")),
         Map.entry("other-ports-attributes.json", devcontainer -> () -> assertAll(
             () -> assertEquals("Application Port", devcontainer.otherPortsAttributes().label(), "label"),
             () -> assertEquals(Protocol.http, devcontainer.otherPortsAttributes().protocol(), "protocol"),
