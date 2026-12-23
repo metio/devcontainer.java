@@ -5,10 +5,12 @@
 package wtf.metio.devcontainer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.File;
 import java.nio.file.Paths;
 import org.junit.jupiter.api.Test;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
 class DevcontainerParseTest {
@@ -45,6 +47,15 @@ class DevcontainerParseTest {
   void parseFromPathWithMapper() {
     final ObjectMapper mapper = Devcontainer.defaultObjectMapper();
     assertEquals("example", Devcontainer.parse(Paths.get("src/test/resources/name.json"), mapper).name());
+  }
+  @Test
+  void parseFromStringWithComments() {
+    assertEquals("example", Devcontainer.parse("{\n  // line\n  /* block */ \"name\": \"example\"\n}").name());
+  }
+
+  @Test
+  void rejectTrailingComma() {
+    assertThrows(JacksonException.class, () -> Devcontainer.parse("{\"name\": \"example\",}"));
   }
 
 }

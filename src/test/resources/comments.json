@@ -1,0 +1,8 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the
+// README at: https://github.com/devcontainers/templates/tree/main/src/java
+{
+  "name": "Java // not a comment /* nor this */",
+  /* Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile */
+  "image": "mcr.microsoft.com/devcontainers/java:1-21-bullseye", // inline comment
+  "remoteUser": "vscode"
+}
