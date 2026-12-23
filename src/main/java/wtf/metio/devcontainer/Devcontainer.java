@@ -4,11 +4,14 @@
  */
 package wtf.metio.devcontainer;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.soabase.recordbuilder.core.RecordBuilder;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import tools.jackson.core.json.JsonReadFeature;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
@@ -85,7 +88,10 @@ import tools.jackson.databind.json.JsonMapper;
  * @param features                    An object of Dev Container Feature IDs and related options to be added into your
  *                                    primary container. The specific options that are available varies by feature, so
  *                                    see its documentation for additional details. For example: "features": {
- *                                    "ghcr.io/devcontainers/features/github-cli": {} }
+ *                                    "ghcr.io/devcontainers/features/github-cli": {} }. Each value holds that Feature's
+ *                                    options, usually an object of option names to values whose types the Feature
+ *                                    defines. The schema admits any JSON value, and older files use a string such as
+ *                                    "latest".
  * @param overrideFeatureInstallOrder By default, Features will attempt to automatically set the order they are
  *                                    installed based on a installsAfter property within each of them. This property
  *                                    allows you to override the Feature install order when needed. For example:
@@ -205,7 +211,7 @@ public record Devcontainer(
     List<String> capAdd,
     List<String> securityOpt,
     List<Mount> mounts,
-    Map<String, Map<String, String>> features,
+    Map<String, Object> features,
     List<String> overrideFeatureInstallOrder,
     Map<String, Secret> secrets,
     Map<String, Map<String, Object>> customizations,
@@ -226,6 +232,77 @@ public record Devcontainer(
     Command postAttachCommand,
     WaitFor waitFor,
     HostRequirements hostRequirements) implements DevcontainerBuilder.With {
+
+  /**
+   * Jackson's creator for a devcontainer.json document. Its parameters mirror the record components, in order, plus
+   * the legacy top-level {@code dockerFile} and {@code context} of the spec's Dockerfile form, which are folded into
+   * {@link #build()}: {@code build.dockerfile} takes precedence over {@code dockerFile} and {@code build.context} over
+   * {@code context}, while the other build options are kept. A top-level {@code context} without {@code dockerFile} is
+   * ignored, because the spec admits it only alongside {@code dockerFile}.
+   */
+  @JsonCreator
+  static Devcontainer fromJson(
+      @JsonProperty("name") final String name,
+      @JsonProperty("forwardPorts") final List<String> forwardPorts,
+      @JsonProperty("portsAttributes") final Map<String, PortAttribute> portsAttributes,
+      @JsonProperty("otherPortsAttributes") final PortAttribute otherPortsAttributes,
+      @JsonProperty("remoteEnv") final Map<String, String> remoteEnv,
+      @JsonProperty("remoteUser") final String remoteUser,
+      @JsonProperty("containerEnv") final Map<String, String> containerEnv,
+      @JsonProperty("containerUser") final String containerUser,
+      @JsonProperty("updateRemoteUserUID") final Boolean updateRemoteUserUID,
+      @JsonProperty("userEnvProbe") final UserEnvProbe userEnvProbe,
+      @JsonProperty("overrideCommand") final Boolean overrideCommand,
+      @JsonProperty("shutdownAction") final ShutdownAction shutdownAction,
+      @JsonProperty("init") final Boolean init,
+      @JsonProperty("privileged") final Boolean privileged,
+      @JsonProperty("capAdd") final List<String> capAdd,
+      @JsonProperty("securityOpt") final List<String> securityOpt,
+      @JsonProperty("mounts") final List<Mount> mounts,
+      @JsonProperty("features") final Map<String, Object> features,
+      @JsonProperty("overrideFeatureInstallOrder") final List<String> overrideFeatureInstallOrder,
+      @JsonProperty("secrets") final Map<String, Secret> secrets,
+      @JsonProperty("customizations") final Map<String, Map<String, Object>> customizations,
+      @JsonProperty("image") final String image,
+      @JsonProperty("build") final Build build,
+      @JsonProperty("appPort") final List<String> appPort,
+      @JsonProperty("workspaceMount") final String workspaceMount,
+      @JsonProperty("workspaceFolder") final String workspaceFolder,
+      @JsonProperty("runArgs") final List<String> runArgs,
+      @JsonProperty("dockerComposeFile") final List<String> dockerComposeFile,
+      @JsonProperty("service") final String service,
+      @JsonProperty("runServices") final List<String> runServices,
+      @JsonProperty("initializeCommand") final Command initializeCommand,
+      @JsonProperty("onCreateCommand") final Command onCreateCommand,
+      @JsonProperty("updateContentCommand") final Command updateContentCommand,
+      @JsonProperty("postCreateCommand") final Command postCreateCommand,
+      @JsonProperty("postStartCommand") final Command postStartCommand,
+      @JsonProperty("postAttachCommand") final Command postAttachCommand,
+      @JsonProperty("waitFor") final WaitFor waitFor,
+      @JsonProperty("hostRequirements") final HostRequirements hostRequirements,
+      @JsonProperty("dockerFile") final String dockerFile,
+      @JsonProperty("context") final String context) {
+    return new Devcontainer(
+        name, forwardPorts, portsAttributes, otherPortsAttributes, remoteEnv, remoteUser, containerEnv,
+        containerUser, updateRemoteUserUID, userEnvProbe, overrideCommand, shutdownAction, init,
+        privileged, capAdd, securityOpt, mounts, features, overrideFeatureInstallOrder, secrets,
+        customizations, image, withLegacyDockerFile(build, dockerFile, context), appPort,
+        workspaceMount, workspaceFolder, runArgs, dockerComposeFile, service, runServices,
+        initializeCommand, onCreateCommand, updateContentCommand, postCreateCommand, postStartCommand,
+        postAttachCommand, waitFor, hostRequirements);
+  }
+
+  private static Build withLegacyDockerFile(final Build build, final String dockerFile, final String context) {
+    if (Objects.isNull(dockerFile)) {
+      return build;
+    }
+    if (Objects.isNull(build)) {
+      return new Build(dockerFile, context, null, null, null, null);
+    }
+    return build
+        .withDockerfile(Objects.isNull(build.dockerfile()) ? dockerFile : build.dockerfile())
+        .withContext(Objects.isNull(build.context()) ? context : build.context());
+  }
 
   public static Devcontainer parse(final Path devcontainer) {
     return parse(devcontainer, defaultObjectMapper());

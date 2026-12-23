@@ -13,6 +13,8 @@ import tools.jackson.databind.exc.MismatchedInputException;
 
 public final class GpuDeserializer extends StdDeserializer<Gpu> {
 
+    private static final String OPTIONAL = "optional";
+
     public GpuDeserializer() {
         this(Gpu.class);
     }
@@ -28,7 +30,11 @@ public final class GpuDeserializer extends StdDeserializer<Gpu> {
         if (node.isBoolean()) {
             return new Gpu(node.booleanValue(), null, null);
         } else if (node.isString()) {
-            return new Gpu(null, node.stringValue(), null);
+            final String value = node.stringValue();
+            if (OPTIONAL.equals(value)) {
+                return new Gpu(null, OPTIONAL, null);
+            }
+            throw context.weirdStringException(value, Gpu.class, "only the string \"optional\" is accepted");
         } else if (node.isObject()) {
             return new Gpu(null, null, context.readTreeAsValue(node, GpuRequirements.class));
         }
