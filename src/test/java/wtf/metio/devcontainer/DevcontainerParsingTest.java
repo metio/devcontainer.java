@@ -41,6 +41,11 @@ class DevcontainerParsingTest {
         Map.entry("image.json", devcontainer -> () -> assertAll(
             () -> assertEquals("example:123", devcontainer.image(), "image")
         )),
+        Map.entry("comments.json", devcontainer -> () -> assertAll(
+            () -> assertEquals("Java // not a comment /* nor this */", devcontainer.name(), "name"),
+            () -> assertEquals("mcr.microsoft.com/devcontainers/java:1-21-bullseye", devcontainer.image(), "image"),
+            () -> assertEquals("vscode", devcontainer.remoteUser(), "remoteUser")
+        )),
         Map.entry("shell-big.json", devcontainer -> () -> assertAll(
             () -> assertEquals("example:123", devcontainer.image(), "image"),
             () -> assertEquals("testUser", devcontainer.remoteUser(), "remoteUser"),

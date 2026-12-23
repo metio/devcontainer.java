@@ -9,6 +9,7 @@ import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import tools.jackson.core.json.JsonReadFeature;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -250,8 +251,18 @@ public record Devcontainer(
     return objectMapper.readValue(devcontainer, Devcontainer.class);
   }
 
+  /**
+   * The mapper behind the {@code parse} overloads that take no mapper. It ignores unknown properties,
+   * accepts a single value where an array is expected, accepts {@code //} and <code>/* *&#47;</code> comments
+   * as the spec allows, and rejects trailing commas as the spec requires. A mapper passed to a
+   * {@code parse(..., ObjectMapper)} overload is used as given and must enable
+   * {@link JsonReadFeature#ALLOW_JAVA_COMMENTS} itself to read files with comments.
+   *
+   * @return a new mapper configured for devcontainer.json files
+   */
   public static ObjectMapper defaultObjectMapper() {
     return JsonMapper.builder()
+        .enable(JsonReadFeature.ALLOW_JAVA_COMMENTS)
         .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
         .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
         .build();

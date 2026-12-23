@@ -20,7 +20,9 @@ public final class NativeImageSmokeTest {
 
   public static void main(final String[] args) throws Exception {
     final var parsed = Devcontainer.parse("""
+        // devcontainer.json files may carry comments
         {
+          /* the spec allows block comments too */
           "name": "smoke",
           "image": "example:123",
           "forwardPorts": [3000, "db:5432"],
