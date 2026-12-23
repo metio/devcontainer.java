@@ -21,6 +21,9 @@ import io.soabase.recordbuilder.core.RecordBuilder;
  *                         browser. openPreview will open the URL in devcontainer.json supporting services’ / tools’
  *                         embedded preview browser. A value of silent will forward the port, but take no further
  *                         action. A value of ignore means that this port should not be auto-forwarded at all.
+ *                         openBrowserOnce opens the port in the system’s default browser only the first time it is
+ *                         auto-forwarded during a session; the spec defines it for portsAttributes only, and
+ *                         otherPortsAttributes, which shares this record, accepts it as well.
  * @param requireLocalPort Dictates when port forwarding is required to map the port in the container to the same port
  *                         locally or not. If set to false, the devcontainer.json supporting services / tools will
  *                         attempt to use the specified port forward to localhost, and silently map to a different one

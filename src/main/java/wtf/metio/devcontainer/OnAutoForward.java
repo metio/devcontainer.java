@@ -8,6 +8,7 @@ public enum OnAutoForward {
 
   notify,
   openBrowser,
+  openBrowserOnce,
   openPreview,
   silent,
   ignore
