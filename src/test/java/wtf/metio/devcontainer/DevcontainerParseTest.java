@@ -48,6 +48,7 @@ class DevcontainerParseTest {
     final ObjectMapper mapper = Devcontainer.defaultObjectMapper();
     assertEquals("example", Devcontainer.parse(Paths.get("src/test/resources/name.json"), mapper).name());
   }
+
   @Test
   void parseFromStringWithComments() {
     assertEquals("example", Devcontainer.parse("{\n  // line\n  /* block */ \"name\": \"example\"\n}").name());
