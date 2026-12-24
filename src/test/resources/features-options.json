@@ -1,0 +1,14 @@
+{
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "lts",
+      "nodeGypDependencies": true,
+      "pnpm": {
+        "version": "9"
+      },
+      "globalPackages": ["typescript"]
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": "latest",
+    "ghcr.io/devcontainers/features/git:1": true
+  }
+}

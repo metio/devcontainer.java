@@ -5,6 +5,7 @@
 package wtf.metio.devcontainer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -34,8 +35,23 @@ class GpuDeserializerTest {
   }
 
   @Test
+  void deserializesFalse() {
+    assertFalse(mapper.readValue("false", Gpu.class).enabled());
+  }
+
+  @Test
   void rejectsNumber() {
     assertThrows(JacksonException.class, () -> mapper.readValue("123", Gpu.class));
+  }
+
+  @Test
+  void rejectsOtherString() {
+    assertThrows(JacksonException.class, () -> mapper.readValue("\"required\"", Gpu.class));
+  }
+
+  @Test
+  void rejectsWrongCase() {
+    assertThrows(JacksonException.class, () -> mapper.readValue("\"Optional\"", Gpu.class));
   }
 
 }

@@ -5,6 +5,7 @@
 package wtf.metio.devcontainer;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Stand-in for a downstream consumer such as ilo: a minimal program that depends on the library and
@@ -30,7 +31,8 @@ public final class NativeImageSmokeTest {
           "build": { "options": ["--no-cache"] },
           "hostRequirements": { "gpu": { "cores": 2, "memory": "8gb" } },
           "secrets": { "TOKEN": { "description": "a token" } },
-          "mounts": [{ "source": "vol", "target": "/data", "type": "volume" }]
+          "mounts": [{ "source": "vol", "target": "/data", "type": "volume" }],
+          "features": { "ghcr.io/devcontainers/features/node:1": { "pnpm": { "version": "9" } } }
         }
         """);
     require("example:123".equals(parsed.image()), "image");
@@ -40,6 +42,15 @@ public final class NativeImageSmokeTest {
     require(Integer.valueOf(2).equals(parsed.hostRequirements().gpu().requirements().cores()), "gpu.requirements.cores");
     require("a token".equals(parsed.secrets().get("TOKEN").description()), "secrets.description");
     require(MountType.volume.equals(parsed.mounts().get(0).object().type()), "mounts.type");
+    require(Map.of("pnpm", Map.of("version", "9")).equals(parsed.features().get("ghcr.io/devcontainers/features/node:1")),
+        "features");
+
+    final var legacy = Devcontainer.parse("""
+        { "dockerFile": "Dockerfile", "context": "..", "build": { "target": "dev" } }
+        """);
+    require("Dockerfile".equals(legacy.build().dockerfile()), "legacy build.dockerfile");
+    require("..".equals(legacy.build().context()), "legacy build.context");
+    require("dev".equals(legacy.build().target()), "legacy build.target");
 
     final var built = Devcontainer.builder().name("built").image("quay.io/x:1").create();
     require("built".equals(built.name()), "builder");

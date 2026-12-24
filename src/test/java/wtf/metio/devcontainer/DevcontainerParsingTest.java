@@ -53,7 +53,27 @@ class DevcontainerParsingTest {
             () -> assertTrue(devcontainer.overrideCommand(), "overrideCommand"),
             () -> assertEquals("/home/testUser/project", devcontainer.workspaceFolder(), "workspaceFolder"),
             () -> assertIterableEquals(List.of("--pull"), devcontainer.runArgs(), "runArgs"),
-            () -> assertIterableEquals(List.of("12345", "9876"), devcontainer.forwardPorts(), "forwardPorts")
+            () -> assertIterableEquals(List.of("12345", "9876"), devcontainer.forwardPorts(), "forwardPorts"),
+            () -> assertEquals("my.dockerfile", devcontainer.build().dockerfile(), "build.dockerfile"),
+            () -> assertEquals(".", devcontainer.build().context(), "build.context"),
+            () -> assertEquals("dev", devcontainer.build().target(), "build.target"),
+            () -> assertEquals(Map.of("some", "value"), devcontainer.build().args(), "build.args")
+        )),
+        Map.entry("features-options.json", devcontainer -> () -> assertAll(
+            () -> assertEquals(Map.of("version", "lts", "nodeGypDependencies", true,
+                    "pnpm", Map.of("version", "9"), "globalPackages", List.of("typescript")),
+                devcontainer.features().get("ghcr.io/devcontainers/features/node:1"), "features.node"),
+            () -> assertEquals("latest",
+                devcontainer.features().get("ghcr.io/devcontainers/features/github-cli:1"), "features.github-cli"),
+            () -> assertEquals(true,
+                devcontainer.features().get("ghcr.io/devcontainers/features/git:1"), "features.git")
+        )),
+        Map.entry("legacy-dockerfile.json", devcontainer -> () -> assertAll(
+            () -> assertEquals(new Build("Dockerfile", "..", null, null, null, null), devcontainer.build(), "build")
+        )),
+        Map.entry("legacy-dockerfile-build-options.json", devcontainer -> () -> assertAll(
+            () -> assertEquals(new Build("Dockerfile", "..", Map.of("some", "value"), "dev",
+                List.of("some-cache:latest"), List.of("--pull")), devcontainer.build(), "build")
         )),
         Map.entry("host-requirements.json", devcontainer -> () -> assertAll(
             () -> assertEquals(2, devcontainer.hostRequirements().cpus(), "hostRequirements.cpus"),

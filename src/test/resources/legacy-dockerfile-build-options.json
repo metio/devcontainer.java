@@ -1,0 +1,12 @@
+{
+  "dockerFile": "Dockerfile",
+  "context": "..",
+  "build": {
+    "target": "dev",
+    "args": {
+      "some": "value"
+    },
+    "cacheFrom": ["some-cache:latest"],
+    "options": ["--pull"]
+  }
+}
